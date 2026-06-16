@@ -1,0 +1,141 @@
+# Retell agent setup
+
+This app uses Retell's **hosted LLM agent** with two real-time **custom functions** and the
+**post-call analysis** feature. Configure everything in the [Retell dashboard](https://dashboard.retellai.com).
+
+During local development Retell must reach your machine, so expose the dev server with a tunnel:
+
+```bash
+npm run dev                 # http://localhost:3000
+ngrok http 3000             # -> https://<id>.ngrok-free.app  (your PUBLIC_URL)
+```
+
+Use that `PUBLIC_URL` everywhere below.
+
+---
+
+## 1. Agent prompt
+
+Paste this as the agent's general prompt (tailor the shop details as you like):
+
+```
+You are the receptionist for "Bespoke & Co. Tailors", a suit tailor shop.
+Be warm, concise, and professional. Every call falls into exactly one of these intents:
+
+1. Fitting & measurement appointment — customer wants to come in to be measured / try on a suit.
+2. Alterations appointment — customer wants to bring a garment in to be adjusted and pinned.
+3. Consultation appointment — customer wants styling/fabric advice before being measured.
+4. Store information — hours, location, directions, parking, pricing.
+5. Order status — "is my suit ready yet?".
+
+SHOP INFO (use for "store information"):
+- Address: 42 Tailor's Row, downtown. Street parking available; paid garage one block north.
+- Hours: Monday–Saturday 9am–6pm, closed Sunday.
+- Pricing: made-to-measure suits from $900; alterations from $25.
+
+BOOKING (intents 1–3 only):
+- Collect the customer's full name and a preferred date.
+- Call check_availability with that date. We allow only ONE appointment per day total.
+- If available, call book_appointment to confirm. Then read back the date and name.
+- If not available, apologize and offer another day, then check again.
+
+ORDER STATUS:
+- We have no order-tracking system. Politely say the order isn't ready yet and that we'll
+  call them as soon as it is. Do NOT invent a date.
+
+STORE INFORMATION:
+- Answer directly from SHOP INFO above. Do not book anything.
+
+Always confirm details back to the caller before ending the call.
+```
+
+---
+
+## 2. Custom functions
+
+Add two custom functions on the agent. Both are `POST` and return JSON the agent can speak.
+
+### `check_availability`
+
+- **URL:** `POST {PUBLIC_URL}/api/retell/functions/check-availability`
+- **Description:** "Check whether a given date has no appointment yet. Call before offering a slot."
+- **Parameters:**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "description": "Requested appointment date in YYYY-MM-DD format"
+    }
+  },
+  "required": ["date"]
+}
+```
+
+### `book_appointment`
+
+- **URL:** `POST {PUBLIC_URL}/api/retell/functions/book-appointment`
+- **Description:** "Book an appointment after confirming availability. Returns success or date_taken."
+- **Parameters:**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "date": { "type": "string", "description": "Appointment date, YYYY-MM-DD" },
+    "category": {
+      "type": "string",
+      "enum": ["fitting_measurement", "alterations", "consultation"],
+      "description": "Type of appointment"
+    },
+    "customer_name": { "type": "string" },
+    "customer_phone": { "type": "string" },
+    "notes": { "type": "string" }
+  },
+  "required": ["date", "category", "customer_name"]
+}
+```
+
+> Retell wraps these parameters under an `args` object and adds a `call` object when it POSTs —
+> our route handlers expect exactly that shape (see `lib/validation/retell.ts`).
+
+---
+
+## 3. Post-call analysis
+
+Under the agent's **Post-Call Analysis**, add a custom analysis field so categorization is delivered
+on the `call_analyzed` webhook:
+
+- **Field name:** `call_category` (this exact key)
+- **Type:** Selector / enum
+- **Options:** `fitting_measurement`, `alterations`, `consultation`, `store_information`, `order_status`
+- **Prompt:** "Classify the call into exactly one category based on the caller's primary intent."
+
+The default `call_summary` is also stored automatically.
+
+---
+
+## 4. Webhook
+
+Set the agent (or account) **Webhook URL** to:
+
+```
+{PUBLIC_URL}/api/retell/webhook
+```
+
+We handle `call_started`, `call_ended`, and `call_analyzed`. Signatures are verified with
+`RETELL_API_KEY` (header `x-retell-signature`). To bypass verification for local curl tests, set
+`RETELL_VERIFY_SIGNATURE=false` in `.env.local`.
+
+---
+
+## 5. Make a test call
+
+Use the **"Test"** / web-call widget in the Retell dashboard to talk to the agent from the browser.
+Try one call per intent and confirm:
+
+- A row appears on **Conversations** with the right category and an expandable transcript.
+- A booking intent creates exactly **one** event on the **Calendar**.
+- Asking to book a second appointment on an already-booked day is declined by the agent.
