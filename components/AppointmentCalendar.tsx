@@ -5,9 +5,11 @@ import {
   Calendar,
   dateFnsLocalizer,
   type Event,
+  type ToolbarProps,
   Views,
+  Navigate,
 } from "react-big-calendar";
-import { format, parse, startOfWeek, getDay } from "date-fns";
+import { format, parse, startOfWeek, getDay, isToday } from "date-fns";
 import { enUS } from "date-fns/locale";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import { CATEGORY_META } from "@/lib/categories";
@@ -25,12 +27,44 @@ const localizer = dateFnsLocalizer({
 
 type ApptEvent = Omit<Event, "resource"> & { resource: Appointment };
 
+function CalendarToolbar({ label, onNavigate }: ToolbarProps<ApptEvent>) {
+  return (
+    <div className="mb-4 flex items-center justify-between">
+      <div className="flex gap-1">
+        <button
+          type="button"
+          onClick={() => onNavigate(Navigate.PREVIOUS)}
+          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 active:bg-gray-100"
+        >
+          Previous
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate(Navigate.TODAY)}
+          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 active:bg-gray-100"
+        >
+          Today
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate(Navigate.NEXT)}
+          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 active:bg-gray-100"
+        >
+          Next
+        </button>
+      </div>
+      <span className="text-base font-semibold text-gray-800">{label}</span>
+    </div>
+  );
+}
+
 export function AppointmentCalendar({
   appointments,
 }: {
   appointments: Appointment[];
 }) {
   const [selected, setSelected] = useState<Appointment | null>(null);
+  const [date, setDate] = useState(() => new Date());
 
   const events = useMemo<ApptEvent[]>(
     () =>
@@ -57,7 +91,15 @@ export function AppointmentCalendar({
           endAccessor="end"
           views={[Views.MONTH]}
           defaultView={Views.MONTH}
+          date={date}
+          onNavigate={(newDate) => setDate(newDate)}
           popup
+          components={{ toolbar: CalendarToolbar }}
+          dayPropGetter={(date) =>
+            isToday(date)
+              ? { style: { backgroundColor: "#eff6ff" } }
+              : {}
+          }
           onSelectEvent={(event) => setSelected(event.resource)}
           eventPropGetter={(event: ApptEvent) => ({
             style: {
