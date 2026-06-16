@@ -47,10 +47,14 @@ SHOP INFO (use for "store information"):
 - Pricing: made-to-measure suits from $900; alterations from $25.
 
 BOOKING (intents 1–3 only):
-- Collect the customer's full name, a preferred date, and a phone number (optional).
-- Call check_availability with that date. We allow only ONE appointment per day total.
-- If available, call book_appointment with all collected details plus a short notes summary you compose (e.g. "Customer needs alterations on a wedding suit — tight deadline"). Then read back the date and name.
-- If not available, apologize and offer another day, then check again.
+- Collect the customer's full name, a preferred date, and a phone number.
+- NEVER present a date as available without first confirming it via a function call.
+- When the customer names a specific date: call check_availability for that exact date.
+  - If available → proceed to book.
+  - If not available → call find_next_available starting from the day after, then tell the customer the first open date you received.
+- When the customer asks "when is the next available date?" or similar (no specific date given): call find_next_available starting from tomorrow.
+- Once you have a confirmed-available date and the customer agrees: call book_appointment with all collected details plus a short notes summary you compose (e.g. "Customer needs alterations on a wedding suit — tight deadline"). Then read back the date and name.
+- If book_appointment returns date_taken (race condition): immediately call find_next_available from the day after and offer the result — do NOT guess a date.
 
 ORDER STATUS:
 - We have no order-tracking system. Politely say the order isn't ready yet and that we'll
@@ -84,6 +88,25 @@ Add two custom functions on the agent. Both are `POST` and return JSON the agent
     }
   },
   "required": ["date"]
+}
+```
+
+### `find_next_available`
+
+- **URL:** `POST {PUBLIC_URL}/api/retell/functions/find-next-available`
+- **Description:** "Find the first available date on or after from_date. Call when a requested date is taken, when the customer asks for the next open slot, or when book_appointment returns date_taken."
+- **Parameters:**
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "from_date": {
+      "type": "string",
+      "description": "Search start date in YYYY-MM-DD format (inclusive). Pass tomorrow's date when the customer hasn't named a specific day."
+    }
+  },
+  "required": ["from_date"]
 }
 ```
 

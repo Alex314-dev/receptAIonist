@@ -57,6 +57,12 @@ export const checkAvailabilitySchema = functionCallContext.extend({
 
 export type CheckAvailabilityArgs = z.infer<typeof checkAvailabilitySchema>;
 
+export const findNextAvailableSchema = functionCallContext.extend({
+  args: z.object({ from_date: dateString }),
+});
+
+export type FindNextAvailableArgs = z.infer<typeof findNextAvailableSchema>;
+
 export const bookAppointmentSchema = functionCallContext.extend({
   args: z.object({
     date: dateString,
