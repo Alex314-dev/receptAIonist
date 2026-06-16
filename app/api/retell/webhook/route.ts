@@ -71,7 +71,10 @@ export async function POST(request: Request) {
       .from("calls")
       .update({
         category: analysis?.custom_analysis_data?.call_category ?? null,
-        summary: analysis?.call_summary ?? null,
+        summary:
+          analysis?.custom_analysis_data?.call_brief ??
+          analysis?.call_summary ??
+          null,
       })
       .eq("retell_call_id", call.call_id);
     if (error) return dbError(error.message);

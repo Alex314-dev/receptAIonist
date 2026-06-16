@@ -5,6 +5,12 @@ import { CategoryBadge } from "@/components/CategoryBadge";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import type { Call } from "@/lib/db.types";
 
+function briefSummary(summary: string | null): string {
+  if (!summary) return "No summary available";
+  const first = summary.match(/^.+?[.!?](?:\s|$)/)?.[0]?.trim();
+  return first ?? summary;
+}
+
 export function CallList({ calls }: { calls: Call[] }) {
   if (calls.length === 0) {
     return (
@@ -42,7 +48,7 @@ function CallRow({ call }: { call: Call }) {
         </span>
         <CategoryBadge category={call.category} />
         <span className="min-w-0 flex-1 truncate text-sm text-gray-700">
-          {call.summary ?? "No summary available"}
+          {briefSummary(call.summary)}
         </span>
         <span className="hidden whitespace-nowrap text-sm text-gray-500 sm:block">
           {formatDateTime(call.started_at)}

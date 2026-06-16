@@ -47,9 +47,9 @@ SHOP INFO (use for "store information"):
 - Pricing: made-to-measure suits from $900; alterations from $25.
 
 BOOKING (intents 1–3 only):
-- Collect the customer's full name and a preferred date.
+- Collect the customer's full name, a preferred date, and a phone number (optional).
 - Call check_availability with that date. We allow only ONE appointment per day total.
-- If available, call book_appointment to confirm. Then read back the date and name.
+- If available, call book_appointment with all collected details plus a short notes summary you compose (e.g. "Customer needs alterations on a wedding suit — tight deadline"). Then read back the date and name.
 - If not available, apologize and offer another day, then check again.
 
 ORDER STATUS:
@@ -118,15 +118,20 @@ Add two custom functions on the agent. Both are `POST` and return JSON the agent
 
 ## 3. Post-call analysis
 
-Under the agent's **Post-Call Analysis**, add a custom analysis field so categorization is delivered
-on the `call_analyzed` webhook:
+Under the agent's **Post-Call Analysis**, add two custom analysis fields:
 
+**Field 1 — category**
 - **Field name:** `call_category` (this exact key)
 - **Type:** Selector / enum
 - **Options:** `fitting_measurement`, `alterations`, `consultation`, `store_information`, `order_status`
 - **Prompt:** "Classify the call into exactly one category based on the caller's primary intent."
 
-The default `call_summary` is also stored automatically.
+**Field 2 — brief summary**
+- **Field name:** `call_brief` (this exact key)
+- **Type:** String
+- **Prompt:** "Summarize this call in one short sentence of at most 10 words, stating what the caller wanted and whether it was resolved. Examples: 'Booked alterations for jacket sleeves — confirmed.' / 'Checked store hours — answered.' / 'Tried to book Jun 20, date taken, rebooked Jun 22.'"
+
+`call_brief` is used as the row summary in the Conversations list. If absent, the app falls back to Retell's default `call_summary`.
 
 ---
 
