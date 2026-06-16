@@ -11,6 +11,7 @@ import {
   checkAvailabilitySchema,
   bookAppointmentSchema,
 } from "../lib/validation/retell";
+import { paginate } from "../lib/pagination";
 
 let passed = 0;
 let failed = 0;
@@ -111,6 +112,38 @@ console.log("Custom-function schemas:");
       args: { date: "2026-06-20", category: "alterations" },
     }).success,
   );
+}
+
+console.log("Pagination:");
+{
+  check(
+    "25 items, page 1 -> rows 0..9",
+    (() => {
+      const p = paginate(25, 1, 10);
+      return p.page === 1 && p.from === 0 && p.to === 9 && p.totalPages === 3;
+    })(),
+  );
+  check(
+    "25 items, last page is partial",
+    (() => {
+      const p = paginate(25, 3, 10);
+      return p.page === 3 && p.from === 20 && p.to === 29;
+    })(),
+  );
+  check(
+    "page above range clamps to last page",
+    paginate(25, 99, 10).page === 3,
+  );
+  check("page below 1 clamps to 1", paginate(25, 0, 10).page === 1);
+  check(
+    "empty list still reports one page",
+    (() => {
+      const p = paginate(0, 1, 10);
+      return p.totalPages === 1 && p.page === 1 && p.from === 0;
+    })(),
+  );
+  check("exact multiple has no extra page", paginate(20, 1, 10).totalPages === 2);
+  check("NaN page falls back to 1", paginate(25, Number.NaN, 10).page === 1);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

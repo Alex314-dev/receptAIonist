@@ -1,18 +1,37 @@
 import { createPublicClient } from "@/lib/supabase/server";
 import { CALL_CATEGORIES, type CallCategory } from "@/lib/categories";
 import { monthRange } from "@/lib/format";
+import { paginate, type PageInfo } from "@/lib/pagination";
 import type { Appointment, Call } from "@/lib/db.types";
 
 // Server-side reads used by the dashboard, conversations, and calendar pages.
 
-export async function getCalls(): Promise<Call[]> {
+export const CALLS_PAGE_SIZE = 10;
+
+export type CallsPage = PageInfo & { calls: Call[] };
+
+/**
+ * Returns one page of calls (newest first) plus the pagination metadata needed
+ * to render page controls. `requestedPage` is clamped to the valid range.
+ */
+export async function getCalls(requestedPage = 1): Promise<CallsPage> {
   const supabase = createPublicClient();
+
+  const { count, error: countError } = await supabase
+    .from("calls")
+    .select("*", { count: "exact", head: true });
+  if (countError) throw countError;
+
+  const info = paginate(count ?? 0, requestedPage, CALLS_PAGE_SIZE);
+
   const { data, error } = await supabase
     .from("calls")
     .select("*")
-    .order("started_at", { ascending: false, nullsFirst: false });
+    .order("started_at", { ascending: false, nullsFirst: false })
+    .range(info.from, info.to);
   if (error) throw error;
-  return data ?? [];
+
+  return { ...info, calls: data ?? [] };
 }
 
 export async function getAppointments(): Promise<Appointment[]> {
