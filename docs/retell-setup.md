@@ -3,14 +3,27 @@
 This app uses Retell's **hosted LLM agent** with two real-time **custom functions** and the
 **post-call analysis** feature. Configure everything in the [Retell dashboard](https://dashboard.retellai.com).
 
-During local development Retell must reach your machine, so expose the dev server with a tunnel:
+During local development Retell must reach your machine, so expose the dev server with a tunnel.
+Run these in two terminals:
 
 ```bash
-npm run dev                 # http://localhost:3000
-ngrok http 3000             # -> https://<id>.ngrok-free.app  (your PUBLIC_URL)
+# Terminal 1 — your app
+npm run dev                                    # http://localhost:3000
+
+# Terminal 2 — public tunnel (no account needed)
+cloudflared tunnel --url http://localhost:3000 # -> https://<random>.trycloudflare.com
 ```
 
-Use that `PUBLIC_URL` everywhere below.
+The `cloudflared` command prints a public HTTPS URL like `https://<random>.trycloudflare.com` —
+that is your `PUBLIC_URL`, used everywhere below.
+
+> Install cloudflared once with `brew install cloudflared`.
+>
+> **Note:** the quick-tunnel URL changes each time you restart `cloudflared`, so re-paste it into
+> the Retell dashboard if you restart the tunnel. Keep it running during your testing session.
+>
+> **Prefer ngrok?** `brew install ngrok`, add your authtoken (free account required), then
+> `ngrok http 3000` and use the `https://<id>.ngrok-free.app` URL as your `PUBLIC_URL` instead.
 
 ---
 

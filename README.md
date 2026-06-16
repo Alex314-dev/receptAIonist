@@ -60,7 +60,7 @@ Next.js 16 (App Router) · TypeScript · Tailwind v4 · Supabase · Zod · react
    ```
 
 6. **Connect Retell** — follow [`docs/retell-setup.md`](docs/retell-setup.md) to configure the agent,
-   custom functions, post-call analysis, and webhook (use ngrok for local development).
+   custom functions, post-call analysis, and webhook (use a cloudflared tunnel for local development).
 
 ## How call data flows
 
