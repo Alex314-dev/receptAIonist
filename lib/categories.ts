@@ -7,6 +7,7 @@ export const CALL_CATEGORIES = [
   "consultation",
   "store_information",
   "order_status",
+  "other",
 ] as const;
 
 export type CallCategory = (typeof CALL_CATEGORIES)[number];
@@ -51,6 +52,12 @@ export const CATEGORY_META: Record<CallCategory, CategoryMeta> = {
     bookable: false,
     color: "#dc2626", // red-600
     badge: "bg-red-100 text-red-800 ring-red-600/20",
+  },
+  other: {
+    label: "Other",
+    bookable: false,
+    color: "#6b7280", // gray-500
+    badge: "bg-gray-100 text-gray-600 ring-gray-500/20",
   },
 };
 

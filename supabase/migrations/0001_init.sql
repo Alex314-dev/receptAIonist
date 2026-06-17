@@ -1,13 +1,15 @@
 -- receptAIonist initial schema
 -- Run in the Supabase SQL editor (or via `supabase db push`).
 
--- Five call categories. Order/spelling must match lib/categories.ts.
+-- Call categories. Order/spelling must match lib/categories.ts.
+-- 'other' is the catch-all for calls that match none of the predefined ones.
 create type call_category as enum (
   'fitting_measurement',
   'alterations',
   'consultation',
   'store_information',
-  'order_status'
+  'order_status',
+  'other'
 );
 
 -- Every answered call, populated across the Retell webhook lifecycle.

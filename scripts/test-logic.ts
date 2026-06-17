@@ -16,6 +16,12 @@ import { parseAppointmentFilters } from "../lib/appointments";
 import { paginate } from "../lib/pagination";
 import { shopSettingsSchema } from "../lib/validation/settings";
 import { centsToInput, inputToCents, DEFAULT_SETTINGS } from "../lib/settings";
+import {
+  CALL_CATEGORIES,
+  BOOKABLE_CATEGORIES,
+  categoryLabel,
+  isBookable,
+} from "../lib/categories";
 
 let passed = 0;
 let failed = 0;
@@ -52,6 +58,38 @@ console.log("Signature verification:");
   );
   check("missing signature fails", !verifyRetellSignature(body, null, key));
   check("malformed header fails", !verifyRetellSignature(body, "garbage", key));
+}
+
+console.log("Call categories:");
+{
+  check(
+    "'other' is a known category",
+    (CALL_CATEGORIES as readonly string[]).includes("other"),
+  );
+  check("'other' label is 'Other'", categoryLabel("other") === "Other");
+  check("'other' is not bookable", isBookable("other") === false);
+  check(
+    "'other' excluded from bookable categories",
+    !(BOOKABLE_CATEGORIES as readonly string[]).includes("other"),
+  );
+  check(
+    "call_analyzed with 'other' category valid",
+    retellWebhookSchema.safeParse({
+      event: "call_analyzed",
+      call: {
+        call_id: "abc",
+        call_analysis: {
+          custom_analysis_data: { call_category: "other" },
+        },
+      },
+    }).success,
+  );
+  check(
+    "book 'other' category rejected (non-bookable)",
+    !bookAppointmentSchema.safeParse({
+      args: { date: "2026-06-20", category: "other", customer_name: "Jo" },
+    }).success,
+  );
 }
 
 console.log("Webhook schema:");

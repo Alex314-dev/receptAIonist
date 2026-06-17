@@ -51,6 +51,7 @@ const CATEGORY_WEIGHTS: Record<CallCategory, number> = {
   consultation: 2,
   store_information: 5,
   order_status: 5,
+  other: 1,
 };
 const WEIGHTED_POOL: CallCategory[] = CALL_CATEGORIES.flatMap((c) =>
   Array<CallCategory>(CATEGORY_WEIGHTS[c]).fill(c),
@@ -99,6 +100,12 @@ function transcriptFor(category: CallCategory): TranscriptTurn[] {
       { role: "user", content: "Okay, thanks for letting me know." },
       { role: "agent", content: "Of course. Thanks for your patience!" },
     ],
+    other: [
+      { role: "user", content: "Do you happen to sell gift cards?" },
+      { role: "agent", content: "That's a great question — let me take your details and have a manager follow up with you on that." },
+      { role: "user", content: "Sure, thanks." },
+      { role: "agent", content: "Thank you for calling. We'll be in touch shortly." },
+    ],
   };
   return [greet, ...turns[category]];
 }
@@ -110,6 +117,7 @@ function summaryFor(category: CallCategory): string {
     consultation: "Customer booked a styling consultation for an upcoming wedding.",
     store_information: "Customer asked about store hours, location, and parking.",
     order_status: "Customer asked about order status; informed it is not ready yet.",
+    other: "Customer had a general inquiry that didn't fit other categories; manager to follow up.",
   };
   return map[category];
 }
