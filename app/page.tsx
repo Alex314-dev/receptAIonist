@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getMonthStats } from "@/lib/data";
 import { currentMonth, formatMonthLabel } from "@/lib/format";
 import { MonthPicker } from "@/components/MonthPicker";
+import { CategoryBadge } from "@/components/CategoryBadge";
 import { CategoryPieChart } from "@/components/CategoryPieChart";
 import { CallsPerDayChart } from "@/components/CallsPerDayChart";
 
@@ -40,10 +41,17 @@ export default async function DashboardPage({
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Total calls" value={String(stats.total)} />
-        <StatCard
-          label="Categories seen"
-          value={String(stats.byCategory.length)}
-        />
+        <StatCard label="Categories seen">
+          {stats.byCategory.length > 0 ? (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {stats.byCategory.map((c) => (
+                <CategoryBadge key={c.category} category={c.category} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-1 text-2xl font-semibold">—</p>
+          )}
+        </StatCard>
         <StatCard
           label="Busiest day"
           value={busiest.count > 0 ? `Day ${busiest.day}` : "—"}
@@ -62,11 +70,19 @@ export default async function DashboardPage({
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string }) {
+function StatCard({
+  label,
+  value,
+  children,
+}: {
+  label: string;
+  value?: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-4">
       <p className="text-sm text-gray-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold">{value}</p>
+      {children ?? <p className="mt-1 text-2xl font-semibold">{value}</p>}
     </div>
   );
 }
