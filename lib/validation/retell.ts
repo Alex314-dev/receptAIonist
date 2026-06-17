@@ -18,6 +18,8 @@ const callAnalysisSchema = z.object({
     .object({
       // Retell post-call analysis writes the chosen category here.
       call_category: z.enum(CALL_CATEGORIES).nullish(),
+      // Short post-call summary; preferred over the generic call_summary.
+      call_brief: z.string().nullish(),
     })
     .nullish(),
 });
@@ -47,7 +49,7 @@ const functionCallContext = z.object({
   call: z.object({ call_id: z.string().min(1) }).nullish(),
 });
 
-const dateString = z
+export const dateString = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected date in YYYY-MM-DD format");
 

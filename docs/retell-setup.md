@@ -41,10 +41,10 @@ Be warm, concise, and professional. Every call falls into exactly one of these i
 4. Store information — hours, location, directions, parking, pricing.
 5. Order status — "is my suit ready yet?".
 
-SHOP INFO (use for "store information"):
-- Address: 42 Tailor's Row, downtown. Street parking available; paid garage one block north.
-- Hours: Monday–Saturday 9am–6pm, closed Sunday.
-- Pricing: made-to-measure suits from $900; alterations from $25.
+STORE INFO:
+- Shop name, address, hours, and pricing are NOT fixed in this prompt — staff edit
+  them in the dashboard Settings page. For any store-information question, call
+  get_shop_info and answer from its response. Do NOT rely on memorized shop details.
 
 BOOKING (intents 1–3 only):
 - Collect the customer's full name, a preferred date, and a phone number.
@@ -61,7 +61,7 @@ ORDER STATUS:
   call them as soon as it is. Do NOT invent a date.
 
 STORE INFORMATION:
-- Answer directly from SHOP INFO above. Do not book anything.
+- Call get_shop_info and answer from its response. Do not book anything.
 
 Always confirm details back to the caller before ending the call.
 ```
@@ -70,7 +70,7 @@ Always confirm details back to the caller before ending the call.
 
 ## 2. Custom functions
 
-Add two custom functions on the agent. Both are `POST` and return JSON the agent can speak.
+Add these custom functions on the agent. All are `POST` and return JSON the agent can speak.
 
 ### `check_availability`
 
@@ -133,6 +133,22 @@ Add two custom functions on the agent. Both are `POST` and return JSON the agent
   "required": ["date", "category", "customer_name"]
 }
 ```
+
+### `get_shop_info`
+
+- **URL:** `POST {PUBLIC_URL}/api/retell/functions/get-shop-info`
+- **Description:** "Returns the shop's current name, address, working hours, and pricing. Call for any store-information question (hours, location, prices)."
+- **Parameters:** none
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+> Shop details are edited by staff on the dashboard **Settings** page (persisted to
+> `data/shop-settings.json`) and read live here, so the agent always speaks current info.
 
 > Retell wraps these parameters under an `args` object and adds a `call` object when it POSTs —
 > our route handlers expect exactly that shape (see `lib/validation/retell.ts`).

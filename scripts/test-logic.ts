@@ -11,7 +11,10 @@ import {
   checkAvailabilitySchema,
   bookAppointmentSchema,
 } from "../lib/validation/retell";
+import { updateAppointmentSchema } from "../lib/validation/appointments";
 import { paginate } from "../lib/pagination";
+import { shopSettingsSchema } from "../lib/validation/settings";
+import { centsToInput, inputToCents, DEFAULT_SETTINGS } from "../lib/settings";
 
 let passed = 0;
 let failed = 0;
@@ -111,6 +114,104 @@ console.log("Custom-function schemas:");
     !bookAppointmentSchema.safeParse({
       args: { date: "2026-06-20", category: "alterations" },
     }).success,
+  );
+}
+
+console.log("Update-appointment schema (dashboard edit):");
+{
+  check(
+    "valid update payload passes",
+    updateAppointmentSchema.safeParse({
+      date: "2026-06-20",
+      category: "consultation",
+      customer_name: "Jo",
+      customer_phone: "+15551234567",
+      notes: "hem trousers",
+    }).success,
+  );
+  check(
+    "optional phone and notes may be omitted",
+    updateAppointmentSchema.safeParse({
+      date: "2026-06-20",
+      category: "alterations",
+      customer_name: "Jo",
+    }).success,
+  );
+  check(
+    "non-bookable category rejected",
+    !updateAppointmentSchema.safeParse({
+      date: "2026-06-20",
+      category: "order_status",
+      customer_name: "Jo",
+    }).success,
+  );
+  check(
+    "missing customer name rejected",
+    !updateAppointmentSchema.safeParse({
+      date: "2026-06-20",
+      category: "alterations",
+      customer_name: "",
+    }).success,
+  );
+  check(
+    "bad date format rejected",
+    !updateAppointmentSchema.safeParse({
+      date: "June 20",
+      category: "alterations",
+      customer_name: "Jo",
+    }).success,
+  );
+}
+
+console.log("Shop settings schema:");
+{
+  const valid = DEFAULT_SETTINGS;
+  check("default settings pass", shopSettingsSchema.safeParse(valid).success);
+  check(
+    "empty shop_name rejected",
+    !shopSettingsSchema.safeParse({ ...valid, shop_name: "  " }).success,
+  );
+  check(
+    "bad time format rejected",
+    !shopSettingsSchema.safeParse({
+      ...valid,
+      hours: { ...valid.hours, mon: { open: "9am", close: "18:00" } },
+    }).success,
+  );
+  check(
+    "open >= close rejected",
+    !shopSettingsSchema.safeParse({
+      ...valid,
+      hours: { ...valid.hours, mon: { open: "18:00", close: "09:00" } },
+    }).success,
+  );
+  check(
+    "closed day (null) allowed",
+    shopSettingsSchema.safeParse({
+      ...valid,
+      hours: { ...valid.hours, sun: null },
+    }).success,
+  );
+  check(
+    "negative price rejected",
+    !shopSettingsSchema.safeParse({ ...valid, price_fitting_cents: -1 }).success,
+  );
+  check(
+    "unknown currency rejected",
+    !shopSettingsSchema.safeParse({ ...valid, currency: "XYZ" }).success,
+  );
+}
+
+console.log("Price helpers:");
+{
+  check("centsToInput(90000) -> '900.00'", centsToInput(90000) === "900.00");
+  check("centsToInput(2500) -> '25.00'", centsToInput(2500) === "25.00");
+  check("centsToInput(0) -> '0.00'", centsToInput(0) === "0.00");
+  check("inputToCents('900.00') -> 90000", inputToCents("900.00") === 90000);
+  check("inputToCents('25.5') -> 2550", inputToCents("25.5") === 2550);
+  check(
+    "round-trips through cents",
+    inputToCents(centsToInput(90000)) === 90000,
   );
 }
 

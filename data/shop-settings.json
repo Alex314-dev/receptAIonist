@@ -1,0 +1,17 @@
+{
+  "shop_name": "Bespoke & Co. Tailors",
+  "address": "42 Tailor's Row, downtown. Street parking available; paid garage one block north.",
+  "currency": "USD",
+  "hours": {
+    "mon": { "open": "09:00", "close": "18:00" },
+    "tue": { "open": "09:00", "close": "18:00" },
+    "wed": { "open": "09:00", "close": "18:00" },
+    "thu": { "open": "09:00", "close": "18:00" },
+    "fri": { "open": "09:00", "close": "18:00" },
+    "sat": { "open": "09:00", "close": "18:00" },
+    "sun": null
+  },
+  "price_fitting_cents": 90000,
+  "price_alterations_cents": 2500,
+  "price_consultation_cents": 0
+}

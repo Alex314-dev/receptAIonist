@@ -7,6 +7,8 @@ const LINKS = [
   { href: "/", label: "Dashboard" },
   { href: "/calls", label: "Conversations" },
   { href: "/calendar", label: "Calendar" },
+  { href: "/appointments", label: "Appointments" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export function Nav() {
