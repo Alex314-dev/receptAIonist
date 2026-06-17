@@ -7,6 +7,15 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  // Cache the client-side Router Cache payload for dynamic pages, so navigating
+  // back to Conversations/Appointments within the window reuses the already-
+  // fetched data instead of re-hitting the server and Supabase. Appointment
+  // edits/deletes stay immediate via router.refresh() in AppointmentsManager.
+  experimental: {
+    staleTimes: {
+      dynamic: 300, // seconds
+    },
+  },
 };
 
 export default nextConfig;
