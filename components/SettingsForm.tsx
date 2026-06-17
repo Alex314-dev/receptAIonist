@@ -104,6 +104,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
               onChange={(e) => setShopName(e.target.value)}
               className={`${inputClass} w-full`}
               required
+              suppressHydrationWarning
             />
           </label>
           <label className="block">
@@ -115,6 +116,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
               onChange={(e) => setAddress(e.target.value)}
               rows={2}
               className={`${inputClass} w-full`}
+              suppressHydrationWarning
             />
           </label>
         </div>
@@ -139,6 +141,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
                     type="checkbox"
                     checked={closed}
                     onChange={(e) => toggleClosed(key, e.target.checked)}
+                    suppressHydrationWarning
                   />
                   Closed
                 </label>
@@ -153,6 +156,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
                     })
                   }
                   className={`${inputClass} disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400`}
+                  suppressHydrationWarning
                 />
                 <span className="text-sm text-gray-400">to</span>
                 <input
@@ -166,6 +170,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
                     })
                   }
                   className={`${inputClass} disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400`}
+                  suppressHydrationWarning
                 />
               </div>
             );
@@ -182,6 +187,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
             className={inputClass}
+            suppressHydrationWarning
           >
             {CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>
@@ -212,6 +218,7 @@ export function SettingsForm({ initial }: { initial: ShopSettings }) {
                     }))
                   }
                   className={`${inputClass} w-32`}
+                  suppressHydrationWarning
                 />
               </span>
             </label>
