@@ -12,6 +12,7 @@ import {
   bookAppointmentSchema,
 } from "../lib/validation/retell";
 import { updateAppointmentSchema } from "../lib/validation/appointments";
+import { parseAppointmentFilters } from "../lib/appointments";
 import { paginate } from "../lib/pagination";
 import { shopSettingsSchema } from "../lib/validation/settings";
 import { centsToInput, inputToCents, DEFAULT_SETTINGS } from "../lib/settings";
@@ -212,6 +213,74 @@ console.log("Price helpers:");
   check(
     "round-trips through cents",
     inputToCents(centsToInput(90000)) === 90000,
+  );
+}
+
+console.log("Appointment filter parsing:");
+{
+  check(
+    "defaults to ascending sort with no filters",
+    (() => {
+      const f = parseAppointmentFilters({});
+      return (
+        f.sort === "asc" &&
+        f.category === undefined &&
+        f.customer === undefined &&
+        f.phone === undefined &&
+        f.notes === undefined
+      );
+    })(),
+  );
+  check(
+    "honors descending sort",
+    parseAppointmentFilters({ sort: "desc" }).sort === "desc",
+  );
+  check(
+    "junk sort falls back to ascending",
+    parseAppointmentFilters({ sort: "sideways" }).sort === "asc",
+  );
+  check(
+    "valid category kept",
+    parseAppointmentFilters({ category: "alterations" }).category ===
+      "alterations",
+  );
+  check(
+    "invalid category dropped",
+    parseAppointmentFilters({ category: "nope" }).category === undefined,
+  );
+  check(
+    "blank/whitespace text filters dropped",
+    (() => {
+      const f = parseAppointmentFilters({
+        customer: "  ",
+        phone: "",
+        notes: "   ",
+      });
+      return (
+        f.customer === undefined &&
+        f.phone === undefined &&
+        f.notes === undefined
+      );
+    })(),
+  );
+  check(
+    "text filters trimmed and kept",
+    (() => {
+      const f = parseAppointmentFilters({
+        customer: " Grace Bennett ",
+        phone: " 555 ",
+        notes: " jacket ",
+      });
+      return (
+        f.customer === "Grace Bennett" &&
+        f.phone === "555" &&
+        f.notes === "jacket"
+      );
+    })(),
+  );
+  check(
+    "missing (undefined) params are ignored",
+    parseAppointmentFilters({ customer: undefined }).customer === undefined,
   );
 }
 

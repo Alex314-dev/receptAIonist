@@ -8,28 +8,40 @@ export function Pagination({
   page,
   totalPages,
   basePath = "",
+  query,
 }: {
   page: number;
   totalPages: number;
   basePath?: string;
+  /** Extra params (e.g. active filters) preserved across page changes. */
+  query?: Record<string, string | undefined>;
 }) {
   if (totalPages <= 1) return null;
 
   const hasPrev = page > 1;
   const hasNext = page < totalPages;
 
+  const hrefFor = (target: number) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query ?? {})) {
+      if (value) params.set(key, value);
+    }
+    params.set("page", String(target));
+    return `${basePath}?${params.toString()}`;
+  };
+
   return (
     <nav
       className="mt-4 flex items-center justify-between gap-4"
       aria-label="Pagination"
     >
-      <PageLink href={`${basePath}?page=${page - 1}`} disabled={!hasPrev}>
+      <PageLink href={hrefFor(page - 1)} disabled={!hasPrev}>
         ← Previous
       </PageLink>
       <span className="text-sm text-gray-500">
         Page {page} of {totalPages}
       </span>
-      <PageLink href={`${basePath}?page=${page + 1}`} disabled={!hasNext}>
+      <PageLink href={hrefFor(page + 1)} disabled={!hasNext}>
         Next →
       </PageLink>
     </nav>
