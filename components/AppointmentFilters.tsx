@@ -1,8 +1,12 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BOOKABLE_CATEGORIES, CATEGORY_META } from "@/lib/categories";
 import type { AppointmentFilters as Filters } from "@/lib/appointments";
+
+// Digits, +, -, (, ), spaces, dots, #, * — all valid in phone numbers
+const PHONE_CHARS = /^[0-9+\-() .*#]*$/;
 
 const PATH = "/appointments";
 const inputClass =
@@ -23,6 +27,22 @@ export function AppointmentFilters({
   customers: string[];
 }) {
   const router = useRouter();
+  const [phone, setPhone] = useState(defaults.phone ?? "");
+  const [phoneWarning, setPhoneWarning] = useState(false);
+  const warningTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function handlePhoneChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const raw = e.target.value;
+    if (PHONE_CHARS.test(raw)) {
+      setPhone(raw);
+      if (warningTimer.current) clearTimeout(warningTimer.current);
+      setPhoneWarning(false);
+    } else {
+      if (warningTimer.current) clearTimeout(warningTimer.current);
+      setPhoneWarning(true);
+      warningTimer.current = setTimeout(() => setPhoneWarning(false), 2000);
+    }
+  }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -84,13 +104,21 @@ export function AppointmentFilters({
       </Field>
 
       <Field label="Phone">
-        <input
-          name="phone"
-          type="search"
-          defaultValue={defaults.phone ?? ""}
-          placeholder="Search phone"
-          className={inputClass}
-        />
+        <div className="relative">
+          <input
+            name="phone"
+            type="search"
+            value={phone}
+            onChange={handlePhoneChange}
+            placeholder="Search phone"
+            className={inputClass}
+          />
+          {phoneWarning && (
+            <span className="absolute left-0 top-full mt-0.5 whitespace-nowrap text-xs text-red-500">
+              Only digits, +, -, (, ) allowed
+            </span>
+          )}
+        </div>
       </Field>
 
       <Field label="Notes">

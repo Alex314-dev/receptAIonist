@@ -49,7 +49,7 @@ Supabase ──read──> Next.js Server Components (dashboard, calendar, conve
 - `lib/supabase/server.ts` — `createPublicClient()`: anon key, read-only, used by all Server Components via `lib/data.ts`. Safe to call in RSC; never use in API routes that write.
 - `lib/supabase/admin.ts` — `createAdminClient()`: service-role key, bypasses RLS, used only in API route handlers and `scripts/seed.ts`. Never import into client components or RSC.
 
-**`lib/categories.ts` is the single source of truth** for the five call categories (`fitting_measurement`, `alterations`, `consultation`, `store_information`, `order_status`). The DB enum, Zod schemas, UI badges, chart colors, and calendar event colors all derive from it. If you add a category, start here and follow the references.
+**`lib/categories.ts` is the single source of truth** for the call categories (`fitting_measurement`, `alterations`, `consultation`, `store_information`, `order_status`, and the catch-all `other`). The DB enum, Zod schemas, UI badges, chart colors, and calendar event colors all derive from it. If you add a category, start here and follow the references.
 
 **All reads go through `lib/data.ts`.** Server Components call `getCalls()`, `getAppointments()`, or `getMonthStats(month)` — never query Supabase directly from a page or component.
 

@@ -4,26 +4,38 @@ This app uses Retell's **hosted LLM agent** with two real-time **custom function
 **post-call analysis** feature. Configure everything in the [Retell dashboard](https://dashboard.retellai.com).
 
 During local development Retell must reach your machine, so expose the dev server with a tunnel.
-Run these in two terminals:
+Use an **ngrok reserved (static) domain** so the public URL stays the same across restarts — you
+set it in the Retell dashboard once and never re-paste it.
+
+**One-time setup:**
+
+1. Create a free [ngrok](https://ngrok.com) account.
+2. Under **Domains**, claim your one free static domain (e.g. `your-name.ngrok-free.app`).
+3. Install the agent (`brew install ngrok`) and register your authtoken once:
+   ```bash
+   ngrok config add-authtoken <your-authtoken>
+   ```
+
+**Each session — run these in two terminals:**
 
 ```bash
 # Terminal 1 — your app
-npm run dev                                    # http://localhost:3000
+npm run dev                                            # http://localhost:3000
 
-# Terminal 2 — public tunnel (no account needed)
-cloudflared tunnel --url http://localhost:3000 # -> https://<random>.trycloudflare.com
+# Terminal 2 — public tunnel (fixed URL via your reserved domain)
+ngrok http 3000 --url=https://your-name.ngrok-free.app
 ```
 
-The `cloudflared` command prints a public HTTPS URL like `https://<random>.trycloudflare.com` —
-that is your `PUBLIC_URL`, used everywhere below.
+Your `PUBLIC_URL` is that fixed `https://your-name.ngrok-free.app`, used everywhere below. Because
+the domain is reserved, it does not change when you restart ngrok.
 
-> Install cloudflared once with `brew install cloudflared`.
+> **Browser interstitial:** ngrok's free tier shows a one-time warning page on HTML page loads in a
+> browser. This does **not** affect Retell — its custom-function/webhook `POST`s pass straight
+> through. (If you ever need a `GET` to skip it, send the header `ngrok-skip-browser-warning`.)
 >
-> **Note:** the quick-tunnel URL changes each time you restart `cloudflared`, so re-paste it into
-> the Retell dashboard if you restart the tunnel. Keep it running during your testing session.
->
-> **Prefer ngrok?** `brew install ngrok`, add your authtoken (free account required), then
-> `ngrok http 3000` and use the `https://<id>.ngrok-free.app` URL as your `PUBLIC_URL` instead.
+> **Prefer a custom domain / no branding?** A Cloudflare named tunnel works the same way but needs a
+> domain you own (~$10/yr). See [`DOCKER.md`](../DOCKER.md) for the self-hosted Docker setup, which
+> runs this same ngrok tunnel as a container alongside the app for 24/7 operation.
 
 ---
 
