@@ -10,7 +10,7 @@ set it in the Retell dashboard once and never re-paste it.
 **One-time setup:**
 
 1. Create a free [ngrok](https://ngrok.com) account.
-2. Under **Domains**, claim your one free static domain (e.g. `your-name.ngrok-free.app`).
+2. Under **Domains**, claim your one free static domain (e.g. `your-name.ngrok-free.dev`).
 3. Install the agent (`brew install ngrok`) and register your authtoken once:
    ```bash
    ngrok config add-authtoken <your-authtoken>
@@ -23,10 +23,10 @@ set it in the Retell dashboard once and never re-paste it.
 npm run dev                                            # http://localhost:3000
 
 # Terminal 2 — public tunnel (fixed URL via your reserved domain)
-ngrok http 3000 --url=https://your-name.ngrok-free.app
+ngrok http 3000 --url=https://your-name.ngrok-free.dev
 ```
 
-Your `PUBLIC_URL` is that fixed `https://your-name.ngrok-free.app`, used everywhere below. Because
+Your `PUBLIC_URL` is that fixed `https://your-name.ngrok-free.dev`, used everywhere below. Because
 the domain is reserved, it does not change when you restart ngrok.
 
 > **Browser interstitial:** ngrok's free tier shows a one-time warning page on HTML page loads in a
